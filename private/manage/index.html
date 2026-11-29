@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<title>Manage Photos | Fortuna Equine Design</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/private/common.css">
+<style>
+.drop{margin-top:28px;background:#fff;border:2px dashed #B9CCE3;border-radius:18px;padding:26px;display:flex;gap:16px 24px;align-items:center;flex-wrap:wrap}
+.drop.over{border-color:var(--blue2);background:#EEF5FD}
+.drop p{margin:0;color:var(--ink2);flex:1;min-width:220px}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.status{margin-top:14px;font-weight:600;min-height:1.6em}
+.status.err{color:#8A1F1F}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+.bar h2{font:800 22px/1.2 'Plus Jakarta Sans',Inter,sans-serif;margin:0}
+#saved{font-size:14px;color:var(--ink2)}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tile .pic{position:relative;cursor:grab;touch-action:none;background:#E3EBF5}
+.tile img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.tile .n{position:absolute;top:8px;left:8px;background:rgba(17,36,66,.85);color:#fff;font-weight:700;font-size:13px;border-radius:99px;min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center}
+.tile .grip{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.9);border-radius:8px;padding:3px 6px;font-size:12px;font-weight:600;color:var(--navy)}
+.tile .body{padding:10px;display:grid;gap:8px}
+.tile textarea{font:inherit;font-size:14px;border:1px solid #C9D5E4;border-radius:8px;padding:7px 9px;width:100%;resize:vertical;min-height:40px;color:var(--navy)}
+.tools{display:flex;gap:6px;align-items:center}
+.tools button{font:inherit;font-size:14px;font-weight:600;border:1px solid #C9D5E4;background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;cursor:pointer}
+.tools button:disabled{opacity:.35;cursor:default}
+.tools .del{margin-left:auto;color:#8A1F1F}
+.tools .del.sure{background:#8A1F1F;color:#fff;border-color:#8A1F1F}
+.ghost{opacity:.35}
+.chosen .pic{cursor:grabbing}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="https://fortunaequinedesign.com/"><img src="/img/fortuna-mark.png" alt="Fortuna Equine Design logo" width="46" height="44"><span><b>FORTUNA</b><span>EQUINE DESIGN</span></span></a>
+<nav class="links" aria-label="Private photos"><a class="pill" href="/private/">View Photo Page</a><a href="/private/logout">Sign Out</a></nav>
+</div></header>
+<main class="wrap">
+<p class="kicker">Private photos</p>
+<h1>Manage photos</h1>
+<p class="sub">Add photos, drag them into the order you want, and add a caption if you like. Changes save on their own and show on the photo page right away.</p>
+<div class="drop" id="drop">
+<label class="btn" for="file">Add Photos</label><input id="file" type="file" accept="image/*" multiple>
+<p>Or drag photos from your computer onto this box. Large photos are made smaller before they upload, so they load quickly.</p>
+</div>
+<div class="status" id="st" role="status"></div>
+<div class="bar"><h2 id="count">Photos</h2><span id="saved" aria-live="polite"></span></div>
+<p class="sub" style="font-size:15px;margin-top:4px">Drag a photo by its picture to move it, or use the arrows. Photo 1 shows first.</p>
+<ul class="list" id="list"></ul>
+</main>
+<footer><div class="wrap">© 2026 Fortuna Equine Design · Castle Rock, Colorado</div></footer>
+<script src="/private/sortable.min.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),list=$('#list'),st=$('#st'),saved=$('#saved');
+let P=[];
+const say=(t,err)=>{st.textContent=t;st.classList.toggle('err',!!err)};
+async function api(url,opt){const r=await fetch(url,{cache:'no-store',...opt});if(r.status===401){location.reload();throw new Error('signed out')}if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||('error '+r.status));return r.json()}
+
+function render(){
+  list.innerHTML='';
+  $('#count').textContent=P.length===1?'1 photo':P.length+' photos';
+  if(!P.length){list.innerHTML='<li class="empty" style="grid-column:1/-1">No photos yet. Press Add Photos to start.</li>';return}
+  P.forEach((p,k)=>{
+    const li=document.createElement('li');li.className='tile';li.dataset.id=p.id;
+    li.innerHTML=`<div class="pic"><img alt="" loading="lazy"><span class="n">${k+1}</span><span class="grip" aria-hidden="true">Drag</span></div>
+<div class="body"><textarea rows="1" placeholder="Caption (optional)" aria-label="Caption for photo ${k+1}"></textarea>
+<div class="tools"><button type="button" class="up" aria-label="Move photo ${k+1} earlier">&larr;</button><button type="button" class="dn" aria-label="Move photo ${k+1} later">&rarr;</button><button type="button" class="del">Delete</button></div></div>`;
+    li.querySelector('img').src='/private/img/'+p.id+'/t';
+    li.querySelector('img').alt=p.name||('Photo '+(k+1));
+    const ta=li.querySelector('textarea');ta.value=p.caption||'';
+    ta.addEventListener('input',()=>{p.caption=ta.value;queueSave()});
+    li.querySelector('.up').disabled=k===0;li.querySelector('.dn').disabled=k===P.length-1;
+    li.querySelector('.up').onclick=()=>move(k,k-1);
+    li.querySelector('.dn').onclick=()=>move(k,k+1);
+    const del=li.querySelector('.del');
+    del.onclick=async()=>{
+      if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Yes, delete';setTimeout(()=>{del.classList.remove('sure');del.textContent='Delete'},4000);return}
+      del.disabled=true;
+      try{const r=await api('/private/api/admin/photo/'+p.id,{method:'DELETE'});P=r.photos;render();saved.textContent='Photo deleted.'}catch(e){say('Couldn’t delete that photo: '+e.message,true);del.disabled=false}
+    };
+    list.append(li);
+  });
+}
+function move(a,b){if(b<0||b>=P.length)return;const [x]=P.splice(a,1);P.splice(b,0,x);render();list.children[b].querySelector(b>a?'.dn':'.up')?.focus();queueSave()}
+
+let t=null;
+function queueSave(){saved.textContent='Saving…';clearTimeout(t);t=setTimeout(save,900)}
+async function save(){
+  try{const r=await api('/private/api/admin/order',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:P.map(p=>({id:p.id,caption:p.caption||''}))})});
+    saved.textContent='All changes saved.'}
+  catch(e){saved.textContent='Not saved: '+e.message+'. Try again in a moment.'}
+}
+
+if(window.Sortable)Sortable.create(list,{handle:'.pic',animation:160,ghostClass:'ghost',chosenClass:'chosen',delay:120,delayOnTouchOnly:true,forceFallback:true,fallbackTolerance:4,
+  onEnd:e=>{if(e.oldIndex===e.newIndex)return;const [x]=P.splice(e.oldIndex,1);P.splice(e.newIndex,0,x);render();queueSave()}});
+
+// Shrink a photo in the browser: full size (longest side 2400px) and a thumbnail (longest side 900px), both JPEG.
+async function shrink(file,max,q){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*s),h=Math.round(bmp.height*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);bmp.close&&bmp.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!blob)throw new Error('could not read');
+  return {blob,w,h};
+}
+async function upload(files){
+  files=[...files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));
+  if(!files.length)return;
+  let done=0,failed=[];
+  for(const f of files){
+    say(`Uploading ${done+1} of ${files.length}…`);
+    try{
+      const full=await shrink(f,2400,.86),th=await shrink(f,900,.8);
+      const fd=new FormData();fd.append('full',full.blob,'full.jpg');fd.append('thumb',th.blob,'thumb.jpg');fd.append('w',full.w);fd.append('h',full.h);fd.append('name',f.name);
+      const r=await api('/private/api/admin/upload',{method:'POST',body:fd});P.push(r.photo);render();done++;
+    }catch(e){if(e.message==='signed out')return;failed.push(f.name)}
+  }
+  if(failed.length)say(`${done} added. These couldn’t be read: ${failed.join(', ')}. If they are iPhone HEIC photos, upload them from your iPhone or from Safari, or save them as JPEG first.`,true);
+  else say(done===1?'1 photo added to the end of the list.':done+' photos added to the end of the list.');
+}
+$('#file').addEventListener('change',e=>{upload(e.target.files);e.target.value=''});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();drop.classList.add('over')}}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();upload(e.dataTransfer.files)});
+window.addEventListener('beforeunload',e=>{if(t&&saved.textContent==='Saving…'){e.preventDefault()}});
+
+api('/private/api/list').then(r=>{P=r.photos||[];render()}).catch(e=>say('Couldn’t load your photos: '+e.message,true));
+})();
+</script>
+</body>
+</html>

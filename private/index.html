@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noimageindex">
+<title>Private Photos | Fortuna Equine Design</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/private/common.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start;margin-top:32px}
+.grid figure{margin:0;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.grid img{width:100%;height:auto;cursor:zoom-in;background:#E3EBF5}
+.grid figcaption{padding:10px 14px;font-size:14.5px;color:var(--ink2)}
+#lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0}
+#lb::backdrop{background:rgba(8,16,30,.94)}
+#lb .in{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:56px 64px}
+#lb img{max-width:calc(100vw - 128px);max-height:calc(100vh - 130px);object-fit:contain;border-radius:8px}
+#lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;width:48px;height:48px;font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#lb button:hover{background:rgba(255,255,255,.26)}
+#lb .x{top:14px;right:14px}#lb .pv{left:10px;top:50%;translate:0 -50%}#lb .nx{right:10px;top:50%;translate:0 -50%}
+#lb .cap{position:absolute;bottom:14px;left:16px;right:16px;text-align:center;color:#D8E2EF;font-size:14px}
+@media (max-width:600px){#lb .in{padding:56px 8px}#lb img{max-width:calc(100vw - 16px);max-height:calc(100vh - 190px)}#lb .pv,#lb .nx{top:auto;bottom:50px;translate:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="https://fortunaequinedesign.com/"><img src="/img/fortuna-mark.png" alt="Fortuna Equine Design logo" width="46" height="44"><span><b>FORTUNA</b><span>EQUINE DESIGN</span></span></a>
+<nav class="links" aria-label="Private photos"><a id="mg" class="pill" href="/private/manage/" hidden>Manage Photos</a><a href="/private/logout">Sign Out</a></nav>
+</div></header>
+<main class="wrap">
+<p class="kicker">Private photos</p>
+<h1>A closer look</h1>
+<p class="sub">These photos are shared privately. Please don’t post or forward them.</p>
+<div id="g" class="grid" aria-live="polite"></div>
+</main>
+<footer><div class="wrap">© 2026 Fortuna Equine Design · Castle Rock, Colorado</div></footer>
+<dialog id="lb" aria-label="Photo viewer"><div class="in"><img alt=""><button class="x" type="button" aria-label="Close">&times;</button><button class="pv" type="button" aria-label="Previous photo">&#8249;</button><button class="nx" type="button" aria-label="Next photo">&#8250;</button><div class="cap"></div></div></dialog>
+<script>
+(async()=>{
+const g=document.getElementById('g');
+let data;try{const r=await fetch('/private/api/list',{cache:'no-store'});if(r.status===401){location.reload();return}data=await r.json()}catch(e){g.outerHTML='<p class="empty">The photos couldn’t load. Please refresh the page.</p>';return}
+if(data.admin)document.getElementById('mg').hidden=false;
+const P=data.photos||[];
+if(!P.length){g.outerHTML='<p class="empty">No photos here yet.</p>';return}
+P.forEach((p,k)=>{const f=document.createElement('figure');const im=document.createElement('img');im.src='/private/img/'+p.id+'/t';im.loading=k<6?'eager':'lazy';im.alt=p.caption||'Photo '+(k+1);if(p.w&&p.h)im.style.aspectRatio=p.w+'/'+p.h;im.tabIndex=0;im.setAttribute('role','button');
+im.addEventListener('click',()=>open(k));im.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(k)}});f.append(im);
+if(p.caption){const c=document.createElement('figcaption');c.textContent=p.caption;f.append(c)}g.append(f)});
+const d=document.getElementById('lb'),im=d.querySelector('img'),cap=d.querySelector('.cap');let i=0;
+const show=k=>{i=(k+P.length)%P.length;const p=P[i];im.src='/private/img/'+p.id;im.alt=p.caption||'Photo '+(i+1);cap.textContent=(p.caption?p.caption+'  ·  ':'')+(i+1)+' of '+P.length};
+function open(k){show(k);d.showModal()}
+d.querySelector('.x').onclick=()=>d.close();d.querySelector('.pv').onclick=()=>show(i-1);d.querySelector('.nx').onclick=()=>show(i+1);
+d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('in'))d.close()});
+d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
+let sx=null;d.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});d.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(dx<0?i+1:i-1);sx=null});
+})();
+</script>
+</body>
+</html>

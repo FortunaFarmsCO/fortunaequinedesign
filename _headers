@@ -3,3 +3,6 @@
   X-Robots-Tag: noindex
 /img/caroline.webp
   X-Robots-Tag: noindex
+# Private photo pages: keep out of search engines.
+/private/*
+  X-Robots-Tag: noindex, nofollow, noimageindex

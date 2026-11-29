@@ -126,6 +126,20 @@ h3{font-family:var(--display);font-size:19px;line-height:1.3;margin:0 0 6px}
 .step .n{width:34px;height:34px;border-radius:50%;background:var(--blue2);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--display);margin-bottom:12px}
 .step p{margin:0;color:var(--ink2)}
 .step p+p{margin-top:10px}
+.mistakes{margin-top:44px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px}
+.mistakes h3{font-size:22px;margin:0 0 4px}
+.mlist{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px 32px;counter-reset:m}
+.mlist li{display:grid;grid-template-columns:34px 1fr;gap:12px;counter-increment:m}
+.mlist li::before{content:counter(m);width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:15px;margin-top:2px}
+.mlist p{margin:2px 0 0;color:var(--ink2)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;margin-top:36px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.phase{padding:22px;border-right:1px solid var(--line);position:relative}
+.phase:last-child{border-right:0}
+@media (max-width:1000px){.phase{border-right:0;border-bottom:1px solid var(--line)}.phase:last-child{border-bottom:0}}
+.phase .pn{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);margin:0 0 6px}
+.phase p{margin:0;color:var(--ink2)}
+.minor{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:44px 0 0}
+.minor+.cards{margin-top:16px}
 .places{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .places span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
 .faqs{display:grid;gap:12px;margin-top:28px;max-width:820px}
@@ -159,7 +173,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <header><div class="wrap">
 <a class="brand" href="#top" aria-label="Fortuna Equine Design home">
 <img class="mark" src="img/fortuna-mark.png" alt="Fortuna Equine Design logo" width="46" height="44"><span class="wm"><b>FORTUNA</b><span>EQUINE DESIGN</span></span></a>
-<nav aria-label="Main"><a class="opt" href="#approach">Approach</a><a class="opt" href="#services">How I Help</a><a class="opt" href="#work">Barns</a><a class="opt" href="#faq">FAQ</a><a class="cta" href="#contact">Let's Talk</a></nav>
+<nav aria-label="Main"><a class="opt" href="#approach">Approach</a><a class="opt" href="#services">How I Help</a><a class="opt" href="#work">Barns</a><a class="opt" href="#why-me">Why Me</a><a class="opt" href="#faq">FAQ</a><a class="cta" href="#contact">Let's Talk</a></nav>
 </div></header>
 
 <main id="top">
@@ -183,10 +197,37 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 </div>
 </div></section>
 
-<section class="soft" id="services"><div class="wrap">
+<section class="soft" id="why-designer"><div class="wrap">
+<p class="kicker">Why a stable designer</p>
+<h2>Pay a little more now, or a lot more later.</h2>
+<p class="sub">A barn is built once and lived in for decades. Decisions that look small on paper turn into daily chores, repair bills and your horses’ everyday environment for as long as you own it.</p>
+<div class="cards">
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Avoid mistakes you’d live with for decades</h3><p>Changing a drawing costs very little. Changing a building costs a fortune. Getting the details right before construction starts is some of the best money you’ll spend on your barn.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Horse-first design</h3><p>Your horses’ health and welfare should shape the design from the very first sketch, not get fitted in at the end. Air flow, light, stall size and turnout all start on paper.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></div><h3>Budget for the long run</h3><p>I help you balance the construction budget against what the barn will cost to run for years to come: maintenance, labor and everyday operating costs.</p></div>
+</div>
+<div class="mistakes">
+<h3>The most common mistakes I see</h3>
+<ol class="mlist">
+<li><div><b>Forgetting the elements.</b><p>Picture your barn through every season: mud, snow, sun, heat and cold. Where will the water go? Which doors will ice over? Which stalls will bake in the afternoon sun?</p></div></li>
+<li><div><b>Forgetting horse health.</b><p>Air flow, stall size, runs. Small changes in the design can have a huge impact on your horses’ welfare and how happy they are in their stable.</p></div></li>
+<li><div><b>Penny wise and pound foolish.</b><p>Saving pennies on construction often adds up to big costs later, in running your barn and in the time and labor it takes to look after your horses.</p></div></li>
+<li><div><b>Form over function.</b><p>Don’t put chandeliers in your barn unless you want to pay someone a lot of money to keep dusting them!</p></div></li>
+</ol>
+</div>
+</div></section>
+
+<section id="services"><div class="wrap">
 <p class="kicker">How I help</p>
 <h2>Bring me in at any stage, from first sketch to final walk-through.</h2>
 <p class="sub">I’m not an architect. As an expert in stable design, I work alongside your architect and builder, focused on how you want to use the space with your horses.</p>
+<div class="phases">
+<div class="phase"><p class="pn">1 · Concept</p><h3>Your dream stable</h3><p>Help you shape your stable concept: what you need, how you’ll use it, and what matters most to you and your horses.</p></div>
+<div class="phase"><p class="pn">2 · Architectural</p><h3>Working with your architect</h3><p>As the design takes shape, I make sure every space works for the horses and for the people caring for them.</p></div>
+<div class="phase"><p class="pn">3 · Blueprints</p><h3>Checking the details</h3><p>A careful review of the detailed drawings before they’re final, while changes are still easy and inexpensive.</p></div>
+<div class="phase"><p class="pn">4 · Construction</p><h3>Through the build</h3><p>On call as questions come up on site, right through choosing stall systems, equipment and finishes.</p></div>
+</div>
+<p class="minor">What I look at</p>
 <div class="cards">
 <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>Barn Layout</h3><p>A careful look at your plans: stall placement, aisle flow, wash and tack areas, feed and hay, and the daily chore path.</p></div>
 <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></div><h3>Site Planning</h3><p>The property layout is as important as the design of the barn. How will the horses get to and from the pastures or turnouts? How will equipment get around?</p></div>
@@ -195,7 +236,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 </div>
 </div></section>
 
-<section id="work"><div class="wrap">
+<section class="soft" id="work"><div class="wrap">
 <p class="kicker">Some examples</p>
 <h2>Fortuna Farms</h2>
 <p class="sub">I designed and built Fortuna Farms in partnership with Vertical Arts Architecture and Beck Building Company.</p>
@@ -235,7 +276,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 </div>
 </div></section>
 
-<section class="soft"><div class="wrap">
+<section><div class="wrap">
 <div class="split about">
 <div>
 <p class="kicker">About me</p>
@@ -258,11 +299,22 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 </div>
 </div></section>
 
+<section class="soft" id="why-me"><div class="wrap">
+<p class="kicker">Why work with me</p>
+<h2>I’ve faced every decision you’re about to make.</h2>
+<p class="sub">I’m an expert in how horses interact with their environment, and I live it every day.</p>
+<div class="cards">
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><h3>I am you.</h3><p>I own, run, manage and work in my own working barn, and I compete at the top level. Every decision and trade-off you’re facing, I’ve faced myself and with my clients.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></div><h3>A lifetime of expertise.</h3><p>I’ve been thinking about and designing barns since I was five, and I’ve been perfecting stable design ever since. My clients will tell you my attention to detail is second to none. In stable design, details matter, because you’ll be living with them for decades.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>I’m your advocate.</h3><p>I’m independent of architects, builders and the companies selling everything that goes into your barn. My one goal is to help you create a barn you’ll love, keeping the owner, the horses and the barn staff front and center through the whole design and construction process.</p></div>
+</div>
+</div></section>
+
 <section><div class="wrap">
 <p class="kicker">How it works</p>
 <h2>Help that fits your project.</h2>
 <div class="steps">
-<div class="step"><div class="n">1</div><h3>Tell me about your horses and goals</h3><p>How they live, how you ride, your land and climate, and where you are in the design process.</p></div>
+<div class="step"><div class="n">1</div><h3>Start with a conversation</h3><p>Tell me about your horses, your goals and what kind of help you’re looking for: how they live, how you ride, your land and climate, and where you are in the design process.</p></div>
 <div class="step"><div class="n">2</div><h3>Review your plans together</h3><p>Sketches, architectural drawings or just ideas. Stable design, site layout, pastures, arenas and fencing.</p></div>
 <div class="step"><div class="n">3</div><h3>My thoughts &amp; recommendations</h3><p>Practical advice based on your priorities and my experience, in a single session or ongoing.</p></div>
 <div class="step"><div class="n">4</div><h3>Keep me on call</h3><p>I’m available as questions come up, right through the end when it’s time to choose equipment.</p></div>

@@ -1,0 +1,24 @@
+/* Shared look for the private photo pages: same navy/blue palette and fonts as the main site. */
+:root{--navy:#112442;--blue:#2E6BAE;--blue2:#4F90D2;--ink2:#4A5B74;--line:#E0E7F0;--soft:#F2F6FB;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#F5F8FC 0%,#E9EFF7 100%) fixed;color:var(--navy);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:#fff;border-bottom:1px solid #E3E9F1}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
+.brand img{height:44px;width:auto}
+.brand b{display:block;letter-spacing:.42em;font:600 17px/1.1 Montserrat,sans-serif;color:#022A5D}
+.brand span span{display:block;letter-spacing:.36em;font:500 10.5px/1.5 Montserrat,sans-serif;color:#5695CF}
+.links{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:15px;font-weight:600;align-items:center}
+.links a{text-decoration:none;color:var(--navy)}
+.links .pill{background:var(--navy);color:#fff;border-radius:10px;padding:8px 14px}
+h1{font:800 clamp(28px,3.4vw,40px)/1.12 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.5px;margin:0;text-wrap:balance}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 10px}
+.sub{color:var(--ink2);font-size:17px;max-width:660px;margin:12px 0 0}
+main{padding-block:44px 72px}
+.empty{background:#fff;border:2px dashed #B9CCE3;border-radius:18px;padding:40px 24px;text-align:center;color:var(--ink2);margin-top:32px}
+.btn{display:inline-block;background:linear-gradient(180deg,#63A2E2 0%,#3F7FC2 100%);color:#fff;text-decoration:none;font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;border:0;cursor:pointer}
+footer{font-size:14px;color:var(--ink2);padding-block:22px;border-top:1px solid var(--line)}
