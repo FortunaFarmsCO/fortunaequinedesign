@@ -132,6 +132,9 @@ h3{font-family:var(--display);font-size:19px;line-height:1.3;margin:0 0 6px}
 .mlist li{display:grid;grid-template-columns:34px 1fr;gap:12px;counter-increment:m}
 .mlist li::before{content:counter(m);width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:15px;margin-top:2px}
 .mlist p{margin:2px 0 0;color:var(--ink2)}
+.qlist{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
+.qlist li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-weight:600}
+.qlist li::before{content:"?";width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-family:var(--display);font-size:14px;margin-top:1px}
 .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;margin-top:36px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .phase{padding:22px;border-right:1px solid var(--line);position:relative}
 .phase:last-child{border-right:0}
@@ -199,20 +202,20 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 
 <section class="soft" id="why-designer"><div class="wrap">
 <p class="kicker">Why a stable designer</p>
-<h2>Planning and getting the detail right now pays off for a lifetime.</h2>
-<p class="sub">A barn is built once and lived in for decades. Decisions that look small on paper turn into daily steps and chores, repair bills and your horses’ daily environment.</p>
+<h2>Getting the details right now pays off for a lifetime.</h2>
+<p class="sub">A barn is built once and lived in for decades. Decisions that look small on paper turn into daily steps and chores, repair bills, and your horses’ daily environment.</p>
 <div class="cards">
 <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Avoid mistakes</h3><p>Changing a drawing costs very little. Changing a building, or regrading areas that are constantly muddy, costs a fortune. Getting the details right before construction starts saves so much money in the long run.</p></div>
-<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Horse-first design</h3><p>Your horses’ health and welfare should shape the design. Mud prevention, air flow, natural light, stalls designed for your horses’ emotional well-being, and paddocks and pastures that are safe and comfortable all have to be planned.</p></div>
-<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></div><h3>Budget for the long run</h3><p>I can help you balance the construction budget against what the barn will cost to run for years to come. Maintenance, labor and everyday operating costs add up quickly.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Horse-first design</h3><p>Your horses’ health and welfare should shape the design. Mud prevention, air flow, natural light, stalls designed for your horses’ emotional well-being, and paddocks and pastures that are safe and comfortable all have to be deliberately planned.</p></div>
+<div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></div><h3>Budget for the long run</h3><p>I can help you balance the construction budget against what the barn will cost to run for years to come. Maintenance, labor, and everyday operating costs add up quickly.</p></div>
 </div>
 <div class="mistakes">
 <h3>The most common mistakes I see</h3>
 <ol class="mlist">
 <li><div><b>Not planning for bad weather.</b><p>Picture your barn through every season: mud, snow, sun, heat and cold. Where will the water go? Where will the snow fall? Where will the snow never melt? Which stalls will bake in the afternoon sun?</p></div></li>
-<li><div><b>Not building from the horse’s perspective.</b><p>Horses are herd animals. Some are independent, and some are very co-dependent. Small changes in the design of the stable and site plan can have a huge impact on your horses’ welfare and how happy they are in their stable.</p></div></li>
-<li><div><b>Penny wise and pound foolish.</b><p>Saving pennies on construction often adds up to big costs later, in running your barn and in the time and labor it takes to look after your horses. Automatic waterers and hay feeders cost more up front, but save literally 10 to 20 hours of labor a week. At $20 an hour, that’s over $1,000 saved a month… but which ones?</p></div></li>
-<li><div><b>Fencing as an afterthought.</b><p>Ask your vet for one of the top reasons they get called out for emergencies. Injuries from fencing will be near the top of that list. There isn’t one single “best fencing” choice. Every fencing type has pros, cons and different costs. But fencing that is carefully selected and designed to keep horses safe pays off year after year.</p></div></li>
+<li><div><b>Not building from the horse’s perspective.</b><p>Horses are herd animals. Some are independent, and some are very co-dependent. Small changes in the design of the stable and site plan can have a huge impact on your horses’ happiness and your safety.</p></div></li>
+<li><div><b>Penny wise and pound foolish.</b><p>Saving pennies on construction often adds up to big costs later. One example: automatic waterers and hay feeders cost more up front, but save literally 10 to 20 hours of labor a week. At $20 an hour, that’s over $1,000 saved a month… but which ones are reliable and won’t become a headache themselves?</p></div></li>
+<li><div><b>Fencing as an afterthought.</b><p>Ask your vet the top reasons they get called out for emergencies. Injuries from fencing will be near the top of that list. There isn’t one single “best” fencing choice. Every fencing type has pros, cons and different costs. But fencing and gates that are selected and designed to keep horses safe pay off year after year.</p></div></li>
 </ol>
 </div>
 </div></section>
@@ -222,10 +225,19 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <h2>Bring me in at any stage, from first sketch to final walk-through.</h2>
 <p class="sub">I’m not an architect. As an expert in stable design, I work alongside your architect and builder, focused on how you want to use the space with your horses.</p>
 <div class="phases">
-<div class="phase"><p class="pn">1 · Concept</p><h3>Your dream stable</h3><p>Help you shape your stable concept and site plan: what you need, how you’ll use it, and what matters most to you and your horses.</p></div>
-<div class="phase"><p class="pn">2 · Architectural</p><h3>Working with you or your architect</h3><p>As the design takes shape, I make sure every space works for the horses and for the people caring for them.</p></div>
-<div class="phase"><p class="pn">3 · Blueprints</p><h3>Checking the details</h3><p>A careful review of the detailed drawings before they’re final, while changes are still easy and inexpensive.</p></div>
-<div class="phase"><p class="pn">4 · Construction</p><h3>Through the build</h3><p>On call as questions come up on site, right through choosing stall systems, equipment and finishes.</p></div>
+<div class="phase"><p class="pn">Conceptual</p><h3>Your dream stable</h3><p>Help you shape your stable concept and site plan: what you need, how you’ll use it, and what matters most to you and your horses.</p></div>
+<div class="phase"><p class="pn">Architectural</p><h3>Checking the details</h3><p>A careful review of the detailed drawings before they’re final, while changes are still easy and inexpensive.</p></div>
+<div class="phase"><p class="pn">Construction</p><h3>Through the build</h3><p>On call as questions come up on site, right through choosing stall systems, equipment and finishes.</p></div>
+<div class="phase"><p class="pn">Details</p><h3>You have questions? I have answers!</h3><p>The small decisions that make a big difference to you and your horses every day.</p></div>
+</div>
+<div class="mistakes">
+<h3>Questions I can answer</h3>
+<ul class="qlist">
+<li>How wide does a door need to be for a horse to walk through it comfortably? How about for the wheelbarrow?</li>
+<li>How tall should the kickwall in the arena be?</li>
+<li>Mats or stall mattresses?</li>
+<li>Automatic waterers and automatic hay feeders?</li>
+</ul>
 </div>
 </div></section>
 
