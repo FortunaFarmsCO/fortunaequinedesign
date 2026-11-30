@@ -136,6 +136,11 @@ h3{font-family:var(--display);font-size:19px;line-height:1.3;margin:0 0 6px}
 .qgroups{display:grid;gap:34px 56px;margin-top:32px;align-items:start}
 @media (min-width:880px){.qgroups{grid-template-columns:1fr 1fr}.qg .qlist{grid-template-columns:1fr}}
 .qg h3{font-size:20px;margin:0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.qgroups{gap:24px}
+.qg{background:var(--soft);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:16px;padding:22px 24px 24px}
+.qg h3{border-bottom:0;padding-bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.qg h3::after{content:attr(data-n);font:600 12px var(--body);color:var(--blue);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.qg .qlist li::before{background:var(--blue);color:#fff}
 .qg .qlist{margin-top:14px;gap:14px 40px}
 .qg details.more{background:none;border:0;border-radius:0;padding:0;margin-top:14px}
 .qg details.more summary{display:inline-flex;font-weight:700;color:var(--blue);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -234,7 +239,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <h2>You have questions? I have answers!</h2>
 <p class="sub">Every barn project raises hundreds of small decisions. Here are some of the questions I help people answer every day.</p>
 <div class="qgroups">
-<div class="qg"><h3>Stalls</h3>
+<div class="qg"><h3 data-n="10 questions">Stalls</h3>
 <ul class="qlist">
 <li>Sliding or swing stall doors: what are the pros and cons?</li>
 <li>What should my stall walls be made of? Hint… not pine!</li>
@@ -250,7 +255,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>What lights work best in a stall, and where should they go?</li>
 <li>How high should stall windows be to stay out of the “kick zone”?</li>
 </ul></details></div>
-<div class="qg"><h3>Stable</h3>
+<div class="qg"><h3 data-n="13 questions">Stable</h3>
 <ul class="qlist">
 <li>What are the best (safest, most attractive, easiest to clean) flooring options for the aisle, grooming stalls and wash stalls?</li>
 <li>Where should the lights go in grooming stalls? Hint… not above the horse!</li>
@@ -269,7 +274,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>How can I keep all the “stuff” (wheelbarrows, brooms, manure forks, shop vacs, the fly spray system and more) from cluttering up my stable aisle?</li>
 <li>It can be cold and windy here. How can I get horses and equipment in and out without opening the big doors?</li>
 </ul></details></div>
-<div class="qg"><h3>Tack &amp; Feed Rooms</h3>
+<div class="qg"><h3 data-n="5 questions">Tack &amp; Feed Rooms</h3>
 <ul class="qlist">
 <li>How can I design my tack room to always look tidy when I need so much stuff?</li>
 <li>Where can I buy nice saddle and bridle racks for a lot less?</li>
@@ -280,7 +285,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>How wide should a tack room door be to carry saddles and tack in and out easily?</li>
 <li>Do I need a garbage disposal in the feed room sink? Yes!</li>
 </ul></details></div>
-<div class="qg"><h3>Pastures &amp; Turnouts</h3>
+<div class="qg"><h3 data-n="8 questions">Pastures &amp; Turnouts</h3>
 <ul class="qlist">
 <li>Where should I place the gates in my pastures? Hint… not closest to the barn.</li>
 <li>Which fencing and gates are safest, without breaking the bank?</li>
@@ -294,7 +299,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>What kind of automatic waterers work best in pastures?</li>
 <li>How wide should the path to my pastures be, and what footing should it have?</li>
 </ul></details></div>
-<div class="qg"><h3>Arenas</h3>
+<div class="qg"><h3 data-n="7 questions">Arenas</h3>
 <ul class="qlist">
 <li>How can I store jumps, barrels and poles in my arena without it looking messy?</li>
 <li>Where is the safest place for the indoor arena entrance?</li>
@@ -307,7 +312,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>How can my indoor arena stay pleasant year-round, not hot and stuffy in summer?</li>
 <li>Is there arena footing that’s dust-free without daily watering? What are the pros and cons?</li>
 </ul></details></div>
-<div class="qg"><h3>Site Planning</h3>
+<div class="qg"><h3 data-n="6 questions">Site Planning</h3>
 <ul class="qlist">
 <li>Where should the manure pile go, so manure handling takes less time?</li>
 <li>How much manure and stall waste will I have each day, and how can I get rid of it?</li>
@@ -319,7 +324,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>How wide should the driveway gate in my perimeter fence be?</li>
 <li>I’m next to a busy road. How can I cut the noise so my barn feels like a sanctuary?</li>
 </ul></details></div>
-<div class="qg"><h3>Hay Storage &amp; Outbuildings</h3>
+<div class="qg"><h3 data-n="5 questions">Hay Storage &amp; Outbuildings</h3>
 <ul class="qlist">
 <li>I know hay is really flammable. What can I do to lower that risk?</li>
 <li>How big should my hay barn be to fit a year’s worth of hay?</li>
@@ -330,7 +335,7 @@ footer .partners a{color:var(--blue);font-weight:600;text-decoration:underline;t
 <li>How tall is a pallet of shavings? How wide is the tractor carrying it in?</li>
 <li>How can I keep rain and snow out of my manure dumpster, so it isn’t too heavy for the truck to lift?</li>
 </ul></details></div>
-<div class="qg"><h3>Equipment</h3>
+<div class="qg"><h3 data-n="5 questions">Equipment</h3>
 <ul class="qlist">
 <li>Which “Gator” is best for hauling hay and shavings? Hint… it’s not a Gator.</li>
 <li>How big a tractor do we need to unload pallets of shavings ourselves?</li>
