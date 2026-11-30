@@ -7,7 +7,7 @@
 <title>Private Photos | Fortuna Equine Design</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/private/common.css">
+<link rel="stylesheet" href="/photos/common.css">
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start;margin-top:32px}
 .grid figure{margin:0;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -27,7 +27,7 @@
 <body>
 <header><div class="wrap">
 <a class="brand" href="https://fortunaequinedesign.com/"><img src="/img/fortuna-mark.png" alt="Fortuna Equine Design logo" width="46" height="44"><span><b>FORTUNA</b><span>EQUINE DESIGN</span></span></a>
-<nav class="links" aria-label="Private photos"><a id="mg" class="pill" href="/private/manage/" hidden>Manage Photos</a><a href="/private/logout">Sign Out</a></nav>
+<nav class="links" aria-label="Private photos"><a id="mg" class="pill" href="/photos/manage/" hidden>Manage Photos</a><a href="/photos/logout">Sign Out</a></nav>
 </div></header>
 <main class="wrap">
 <p class="kicker">Private photos</p>
@@ -40,15 +40,15 @@
 <script>
 (async()=>{
 const g=document.getElementById('g');
-let data;try{const r=await fetch('/private/api/list',{cache:'no-store'});if(r.status===401){location.reload();return}data=await r.json()}catch(e){g.outerHTML='<p class="empty">The photos couldn’t load. Please refresh the page.</p>';return}
+let data;try{const r=await fetch('/photos/api/list',{cache:'no-store'});if(r.status===401){location.reload();return}data=await r.json()}catch(e){g.outerHTML='<p class="empty">The photos couldn’t load. Please refresh the page.</p>';return}
 if(data.admin)document.getElementById('mg').hidden=false;
 const P=data.photos||[];
 if(!P.length){g.outerHTML='<p class="empty">No photos here yet.</p>';return}
-P.forEach((p,k)=>{const f=document.createElement('figure');const im=document.createElement('img');im.src='/private/img/'+p.id+'/t';im.loading=k<6?'eager':'lazy';im.alt=p.caption||'Photo '+(k+1);if(p.w&&p.h)im.style.aspectRatio=p.w+'/'+p.h;im.tabIndex=0;im.setAttribute('role','button');
+P.forEach((p,k)=>{const f=document.createElement('figure');const im=document.createElement('img');im.src='/photos/img/'+p.id+'/t';im.loading=k<6?'eager':'lazy';im.alt=p.caption||'Photo '+(k+1);if(p.w&&p.h)im.style.aspectRatio=p.w+'/'+p.h;im.tabIndex=0;im.setAttribute('role','button');
 im.addEventListener('click',()=>open(k));im.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(k)}});f.append(im);
 if(p.caption){const c=document.createElement('figcaption');c.textContent=p.caption;f.append(c)}g.append(f)});
 const d=document.getElementById('lb'),im=d.querySelector('img'),cap=d.querySelector('.cap');let i=0;
-const show=k=>{i=(k+P.length)%P.length;const p=P[i];im.src='/private/img/'+p.id;im.alt=p.caption||'Photo '+(i+1);cap.textContent=(p.caption?p.caption+'  ·  ':'')+(i+1)+' of '+P.length};
+const show=k=>{i=(k+P.length)%P.length;const p=P[i];im.src='/photos/img/'+p.id;im.alt=p.caption||'Photo '+(i+1);cap.textContent=(p.caption?p.caption+'  ·  ':'')+(i+1)+' of '+P.length};
 function open(k){show(k);d.showModal()}
 d.querySelector('.x').onclick=()=>d.close();d.querySelector('.pv').onclick=()=>show(i-1);d.querySelector('.nx').onclick=()=>show(i+1);
 d.addEventListener('click',e=>{if(e.target===d||e.target.classList.contains('in'))d.close()});

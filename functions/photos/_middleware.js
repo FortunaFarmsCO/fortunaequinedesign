@@ -1,13 +1,18 @@
-// Password protection and photo storage for /private (the private photo page).
+// Password protection and photo storage for /photos (the private photo page).
 // Setup lives in the Cloudflare dashboard, never in this repo:
-//   KV binding  PHOTOS          -> a KV namespace that holds the photos and their order
-//   Secret      VIEW_PASSWORD   -> password you give to people who may look at the photos
-//   Secret      ADMIN_PASSWORD  -> your own password for /private/manage (upload, order, delete)
-// If any of these are missing, every /private page shows "not set up yet" (it never opens up).
+//   KV binding  PHOTOS          -> a KV namespace that holds the photos, their order and the viewer passwords
+//   Secret      ADMIN_PASSWORD  -> your own password for /photos/manage (upload, order, delete, viewer passwords)
+// Viewer passwords are made on the manage page; each has a name and an expiry date (default 30 days).
+// If PHOTOS or ADMIN_PASSWORD is missing, every /photos page shows "not set up yet" (it never opens up).
 
 const COOKIE = 'fed_private';
 const MAX_AGE = 60 * 60 * 24 * 30; // stay signed in for 30 days
 const INDEX_KEY = 'index';
+const PW_KEY = 'passwords';
+const DAY = 86400000;
+// An expiry date "YYYY-MM-DD" means the password works through the end of that day, Colorado time.
+const endOf = d => Date.parse(d + 'T23:59:59-07:00');
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const enc = new TextEncoder();
 
 const NOINDEX = { 'X-Robots-Tag': 'noindex, nofollow, noimageindex', 'Referrer-Policy': 'same-origin' };
@@ -28,16 +33,23 @@ function readCookie(req) {
   const m = (req.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
   return m ? decodeURIComponent(m[1]) : '';
 }
-// The cookie is "role.signature", signed with that role's password, so changing a password signs everyone out.
+async function readPws(env) { return (await env.PHOTOS.get(PW_KEY, 'json')) || []; }
+const writePws = (env, list) => env.PHOTOS.put(PW_KEY, JSON.stringify(list));
+// The cookie is "admin.signature" or "v-<passwordId>.signature", signed with ADMIN_PASSWORD.
+// A viewer cookie only works while that viewer password still exists and hasn't expired,
+// so deleting or expiring a password locks that person out right away.
 async function roleOf(req, env) {
-  const [role, sig] = readCookie(req).split('.');
-  if (role === 'admin' && same(sig, await sign(env.ADMIN_PASSWORD, 'admin'))) return 'admin';
-  if (role === 'view' && same(sig, await sign(env.VIEW_PASSWORD, 'view'))) return 'view';
+  const [who, sig] = readCookie(req).split('.');
+  if (!who || !sig || !same(sig, await sign(env.ADMIN_PASSWORD, who))) return null;
+  if (who === 'admin') return 'admin';
+  if (who.startsWith('v-')) {
+    const pw = (await readPws(env)).find(p => p.id === who.slice(2));
+    if (pw && endOf(pw.exp) > Date.now()) return 'view';
+  }
   return null;
 }
-async function cookieFor(role, env) {
-  const secret = role === 'admin' ? env.ADMIN_PASSWORD : env.VIEW_PASSWORD;
-  return `${COOKIE}=${role}.${await sign(secret, role)}; Path=/private; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+async function cookieFor(who, env, maxAge = MAX_AGE) {
+  return `${COOKIE}=${who}.${await sign(env.ADMIN_PASSWORD, who)}; Path=/photos; Max-Age=${Math.max(60, Math.floor(maxAge))}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -62,12 +74,12 @@ a{color:#2E6BAE}</style></head><body><main class="box">
 function loginPage(next, { error = false, admin = false } = {}) {
   return page('Private photos', `<h1>${admin ? 'Manage photos' : 'Private photos'}</h1>
 <p>${admin ? 'Enter your manager password to add, order and remove photos.' : 'Please enter the password you were given to see these photos.'}</p>
-${error ? '<p class="err" role="alert">That password didn’t work. Please try again.</p>' : ''}
-<form method="post" action="/private/login"><input type="hidden" name="next" value="${esc(next)}">
+${error === 'expired' ? '<p class="err" role="alert">That password has expired. Please ask Caroline for a new one.</p>' : error ? '<p class="err" role="alert">That password didn’t work. Please try again.</p>' : ''}
+<form method="post" action="/photos/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="pw">Password<input id="pw" name="password" type="password" autocomplete="current-password" required autofocus></label>
 <button type="submit">Open</button></form>`, error ? 401 : 200);
 }
-const safeNext = n => (typeof n === 'string' && /^\/private(\/[\w\-\/]*)?$/.test(n)) ? n : '/private/';
+const safeNext = n => (typeof n === 'string' && /^\/photos(\/[\w\-\/]*)?$/.test(n)) ? n : '/photos/';
 
 async function readIndex(env) { return (await env.PHOTOS.get(INDEX_KEY, 'json')) || []; }
 const writeIndex = (env, list) => env.PHOTOS.put(INDEX_KEY, JSON.stringify(list));
@@ -80,36 +92,44 @@ export async function onRequest(ctx) {
   const url = new URL(req.url);
   const path = url.pathname;
 
-  if (!env.PHOTOS || !env.VIEW_PASSWORD || !env.ADMIN_PASSWORD) {
+  if (!env.PHOTOS || !env.ADMIN_PASSWORD) {
     return page('Not set up yet', '<h1>Not set up yet</h1><p>This private page hasn’t been switched on yet.</p>', 503);
   }
 
-  if (path === '/private/login' && req.method === 'POST') {
+  if (path === '/photos/login' && req.method === 'POST') {
     const form = await req.formData();
     const pw = String(form.get('password') || '');
     const to = safeNext(String(form.get('next') || ''));
-    let role = null;
-    if (same(pw, env.ADMIN_PASSWORD)) role = 'admin';
-    else if (same(pw, env.VIEW_PASSWORD)) role = 'view';
-    if (!role || (to.startsWith('/private/manage') && role !== 'admin')) {
-      await new Promise(r => setTimeout(r, 800)); // slow down guessing
-      return loginPage(to, { error: true, admin: to.startsWith('/private/manage') });
+    const wantsAdmin = to.startsWith('/photos/manage');
+    let who = null, maxAge = MAX_AGE, error = true;
+    if (same(pw, env.ADMIN_PASSWORD)) who = 'admin';
+    else if (!wantsAdmin) {
+      const hit = (await readPws(env)).find(p => same(pw, p.pw));
+      if (hit) {
+        const left = endOf(hit.exp) - Date.now();
+        if (left > 0) { who = 'v-' + hit.id; maxAge = Math.min(MAX_AGE, left / 1000); }
+        else error = 'expired';
+      }
     }
-    return new Response(null, { status: 303, headers: { Location: to, 'Set-Cookie': await cookieFor(role, env), ...NOINDEX } });
+    if (!who) {
+      await new Promise(r => setTimeout(r, 800)); // slow down guessing
+      return loginPage(to, { error, admin: wantsAdmin });
+    }
+    return new Response(null, { status: 303, headers: { Location: to, 'Set-Cookie': await cookieFor(who, env, maxAge), ...NOINDEX } });
   }
-  if (path === '/private/logout') {
-    return new Response(null, { status: 303, headers: { Location: '/private/', 'Set-Cookie': `${COOKIE}=; Path=/private; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+  if (path === '/photos/logout') {
+    return new Response(null, { status: 303, headers: { Location: '/photos/', 'Set-Cookie': `${COOKIE}=; Path=/photos; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
   }
 
   const role = await roleOf(req, env);
-  const wantsAdmin = path.startsWith('/private/manage') || path.startsWith('/private/api/admin');
+  const wantsAdmin = path.startsWith('/photos/manage') || path.startsWith('/photos/api/admin');
   if (!role || (wantsAdmin && role !== 'admin')) {
-    if (path.startsWith('/private/api') || path.startsWith('/private/img')) return json({ error: 'signed out' }, 401);
-    return loginPage(path === '/private' ? '/private/' : path, { admin: wantsAdmin });
+    if (path.startsWith('/photos/api') || path.startsWith('/photos/img')) return json({ error: 'signed out' }, 401);
+    return loginPage(path === '/photos' ? '/photos/' : path, { admin: wantsAdmin });
   }
 
-  // Photos: /private/img/<id> (full size) and /private/img/<id>/t (thumbnail)
-  const im = path.match(/^\/private\/img\/([a-z0-9-]+)(\/t)?$/);
+  // Photos: /photos/img/<id> (full size) and /photos/img/<id>/t (thumbnail)
+  const im = path.match(/^\/photos\/img\/([a-z0-9-]+)(\/t)?$/);
   if (im && req.method === 'GET') {
     const { value, metadata } = await env.PHOTOS.getWithMetadata((im[2] ? 't:' : 'i:') + im[1], 'arrayBuffer');
     if (!value) return new Response('Not found', { status: 404, headers: NOINDEX });
@@ -117,9 +137,9 @@ export async function onRequest(ctx) {
       'Cache-Control': 'private, max-age=31536000, immutable', ...NOINDEX } });
   }
 
-  if (path === '/private/api/list' && req.method === 'GET') return json({ photos: await readIndex(env), admin: role === 'admin' });
+  if (path === '/photos/api/list' && req.method === 'GET') return json({ photos: await readIndex(env), admin: role === 'admin' });
 
-  if (path === '/private/api/admin/upload' && req.method === 'POST') {
+  if (path === '/photos/api/admin/upload' && req.method === 'POST') {
     const form = await req.formData();
     const full = form.get('full'), thumb = form.get('thumb');
     if (!(full instanceof File) || !(thumb instanceof File)) return json({ error: 'missing file' }, 400);
@@ -138,7 +158,7 @@ export async function onRequest(ctx) {
   }
 
   // Save order and captions: body {photos:[{id, caption}]} in the order to show them
-  if (path === '/private/api/admin/order' && req.method === 'PUT') {
+  if (path === '/photos/api/admin/order' && req.method === 'PUT') {
     const body = await req.json().catch(() => null);
     if (!body || !Array.isArray(body.photos)) return json({ error: 'bad request' }, 400);
     const byId = new Map((await readIndex(env)).map(p => [p.id, p]));
@@ -154,7 +174,35 @@ export async function onRequest(ctx) {
     return json({ ok: true, photos: list });
   }
 
-  const del = path.match(/^\/private\/api\/admin\/photo\/([a-z0-9-]+)$/);
+  // Viewer passwords: {id, label, pw, exp:"YYYY-MM-DD", created}
+  if (path === '/photos/api/admin/passwords' && req.method === 'GET') return json({ passwords: await readPws(env) });
+  if (path === '/photos/api/admin/passwords' && req.method === 'POST') {
+    const b = await req.json().catch(() => null);
+    const pw = b && String(b.pw || '').trim();
+    if (!pw || pw.length < 6 || pw.length > 100) return json({ error: 'The password needs at least 6 characters.' }, 400);
+    if (!b || !DATE_RE.test(b.exp || '')) return json({ error: 'Please pick an expiry date.' }, 400);
+    if (same(pw, env.ADMIN_PASSWORD)) return json({ error: 'That is your manager password. Please pick a different one.' }, 400);
+    const list = await readPws(env);
+    if (list.some(p => same(pw, p.pw))) return json({ error: 'That password is already in use. Please pick a different one.' }, 400);
+    const item = { id: newId(), label: String(b.label || '').trim().slice(0, 120), pw, exp: b.exp, created: new Date().toISOString() };
+    list.push(item); await writePws(env, list);
+    return json({ ok: true, passwords: list });
+  }
+  const pwm = path.match(/^\/photos\/api\/admin\/passwords\/([a-z0-9-]+)$/);
+  if (pwm && ID_RE.test(pwm[1]) && (req.method === 'PUT' || req.method === 'DELETE')) {
+    let list = await readPws(env);
+    if (req.method === 'DELETE') list = list.filter(p => p.id !== pwm[1]);
+    else {
+      const b = await req.json().catch(() => null), cur = list.find(p => p.id === pwm[1]);
+      if (!cur) return json({ error: 'not found' }, 404);
+      if (b && DATE_RE.test(b.exp || '')) cur.exp = b.exp;
+      if (b && typeof b.label === 'string') cur.label = b.label.trim().slice(0, 120);
+    }
+    await writePws(env, list);
+    return json({ ok: true, passwords: list });
+  }
+
+  const del = path.match(/^\/photos\/api\/admin\/photo\/([a-z0-9-]+)$/);
   if (del && req.method === 'DELETE' && ID_RE.test(del[1])) {
     const list = (await readIndex(env)).filter(p => p.id !== del[1]);
     await writeIndex(env, list);
@@ -163,9 +211,9 @@ export async function onRequest(ctx) {
     return json({ ok: true, photos: list });
   }
 
-  if (path.startsWith('/private/api') || path.startsWith('/private/img')) return json({ error: 'not found' }, 404);
+  if (path.startsWith('/photos/api') || path.startsWith('/photos/img')) return json({ error: 'not found' }, 404);
 
-  // The two pages themselves are plain files in /private; add the no-index headers to them.
+  // The two pages themselves are plain files in /photos; add the no-index headers to them.
   const res = await next();
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(NOINDEX)) out.headers.set(k, v);

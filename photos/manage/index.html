@@ -7,7 +7,7 @@
 <title>Manage Photos | Fortuna Equine Design</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Montserrat:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/private/common.css">
+<link rel="stylesheet" href="/photos/common.css">
 <style>
 .drop{margin-top:28px;background:#fff;border:2px dashed #B9CCE3;border-radius:18px;padding:26px;display:flex;gap:16px 24px;align-items:center;flex-wrap:wrap}
 .drop.over{border-color:var(--blue2);background:#EEF5FD}
@@ -32,13 +32,29 @@
 .tools .del{margin-left:auto;color:#8A1F1F}
 .tools .del.sure{background:#8A1F1F;color:#fff;border-color:#8A1F1F}
 .ghost{opacity:.35}
+.pwbox{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.pwform{display:grid;grid-template-columns:1.2fr 1.2fr .9fr auto;gap:12px;align-items:end}
+.pwform label{display:grid;gap:5px;font-weight:600;font-size:14px}
+.pwbox input{font:inherit;font-size:15px;border:1px solid #C9D5E4;border-radius:9px;padding:8px 10px;width:100%;color:var(--navy);background:#fff}
+.pwrow{display:flex;gap:6px}.pwrow input{min-width:0}
+.sbtn{font:inherit;font-size:14px;font-weight:600;border:1px solid #C9D5E4;background:#fff;color:var(--navy);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.pwlist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.pwlist li{display:grid;grid-template-columns:1.1fr 1fr auto auto;gap:10px 14px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.pwlist .who{font-weight:700}.pwlist .who small{display:block;font-weight:500;color:var(--ink2);font-size:13px}
+.pwlist code{font:600 15px ui-monospace,Menlo,monospace;background:var(--soft);border-radius:6px;padding:3px 7px;word-break:break-all}
+.pwlist .exp{display:flex;gap:6px;align-items:center;font-size:14px}
+.pwlist .exp input{width:auto}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#E6F3EC;color:#1E6B43;white-space:nowrap}
+.tag.off{background:#FBEAEA;color:#8A1F1F}
+.pwlist .del.sure{background:#8A1F1F;color:#fff;border-color:#8A1F1F}
+@media(max-width:760px){.pwform{grid-template-columns:1fr}.pwlist li{grid-template-columns:1fr auto}.pwlist .pw,.pwlist .exp{grid-column:1/-1}}
 .chosen .pic{cursor:grabbing}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <a class="brand" href="https://fortunaequinedesign.com/"><img src="/img/fortuna-mark.png" alt="Fortuna Equine Design logo" width="46" height="44"><span><b>FORTUNA</b><span>EQUINE DESIGN</span></span></a>
-<nav class="links" aria-label="Private photos"><a class="pill" href="/private/">View Photo Page</a><a href="/private/logout">Sign Out</a></nav>
+<nav class="links" aria-label="Private photos"><a href="#passwords">Viewer Passwords</a><a class="pill" href="/photos/">View Photo Page</a><a href="/photos/logout">Sign Out</a></nav>
 </div></header>
 <main class="wrap">
 <p class="kicker">Private photos</p>
@@ -52,9 +68,22 @@
 <div class="bar"><h2 id="count">Photos</h2><span id="saved" aria-live="polite"></span></div>
 <p class="sub" style="font-size:15px;margin-top:4px">Drag a photo by its picture to move it, or use the arrows. Photo 1 shows first.</p>
 <ul class="list" id="list"></ul>
+
+<div class="bar" id="passwords"><h2>Viewer passwords</h2></div>
+<p class="sub" style="font-size:15px;margin-top:4px">Give each person their own password. It works through the end of its expiry date (Colorado time), and you can change the date or delete it at any time. Send them the link FortunaEquineDesign.com/photos and their password.</p>
+<div class="pwbox">
+<form class="pwform" id="pwform">
+<label>Who it’s for<input id="pwlabel" placeholder="e.g. Smith family" maxlength="120"></label>
+<label>Password<span class="pwrow"><input id="pwval" required minlength="6" maxlength="100" autocomplete="off" spellcheck="false"><button type="button" class="sbtn" id="pwnew" title="Make a new random password">New</button></span></label>
+<label>Expires on<input id="pwexp" type="date" required></label>
+<button class="btn" type="submit">Add Password</button>
+</form>
+<div class="status" id="pwst" role="status"></div>
+<ul class="pwlist" id="pwlist"></ul>
+</div>
 </main>
 <footer><div class="wrap">© 2026 Fortuna Equine Design · Castle Rock, Colorado</div></footer>
-<script src="/private/sortable.min.js"></script>
+<script src="/photos/sortable.min.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),list=$('#list'),st=$('#st'),saved=$('#saved');
@@ -71,7 +100,7 @@ function render(){
     li.innerHTML=`<div class="pic"><img alt="" loading="lazy"><span class="n">${k+1}</span><span class="grip" aria-hidden="true">Drag</span></div>
 <div class="body"><textarea rows="1" placeholder="Caption (optional)" aria-label="Caption for photo ${k+1}"></textarea>
 <div class="tools"><button type="button" class="up" aria-label="Move photo ${k+1} earlier">&larr;</button><button type="button" class="dn" aria-label="Move photo ${k+1} later">&rarr;</button><button type="button" class="del">Delete</button></div></div>`;
-    li.querySelector('img').src='/private/img/'+p.id+'/t';
+    li.querySelector('img').src='/photos/img/'+p.id+'/t';
     li.querySelector('img').alt=p.name||('Photo '+(k+1));
     const ta=li.querySelector('textarea');ta.value=p.caption||'';
     ta.addEventListener('input',()=>{p.caption=ta.value;queueSave()});
@@ -82,7 +111,7 @@ function render(){
     del.onclick=async()=>{
       if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Yes, delete';setTimeout(()=>{del.classList.remove('sure');del.textContent='Delete'},4000);return}
       del.disabled=true;
-      try{const r=await api('/private/api/admin/photo/'+p.id,{method:'DELETE'});P=r.photos;render();saved.textContent='Photo deleted.'}catch(e){say('Couldn’t delete that photo: '+e.message,true);del.disabled=false}
+      try{const r=await api('/photos/api/admin/photo/'+p.id,{method:'DELETE'});P=r.photos;render();saved.textContent='Photo deleted.'}catch(e){say('Couldn’t delete that photo: '+e.message,true);del.disabled=false}
     };
     list.append(li);
   });
@@ -92,7 +121,7 @@ function move(a,b){if(b<0||b>=P.length)return;const [x]=P.splice(a,1);P.splice(b
 let t=null;
 function queueSave(){saved.textContent='Saving…';clearTimeout(t);t=setTimeout(save,900)}
 async function save(){
-  try{const r=await api('/private/api/admin/order',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:P.map(p=>({id:p.id,caption:p.caption||''}))})});
+  try{const r=await api('/photos/api/admin/order',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:P.map(p=>({id:p.id,caption:p.caption||''}))})});
     saved.textContent='All changes saved.'}
   catch(e){saved.textContent='Not saved: '+e.message+'. Try again in a moment.'}
 }
@@ -117,7 +146,7 @@ async function upload(files){
     try{
       const full=await shrink(f,2400,.86),th=await shrink(f,900,.8);
       const fd=new FormData();fd.append('full',full.blob,'full.jpg');fd.append('thumb',th.blob,'thumb.jpg');fd.append('w',full.w);fd.append('h',full.h);fd.append('name',f.name);
-      const r=await api('/private/api/admin/upload',{method:'POST',body:fd});P.push(r.photo);render();done++;
+      const r=await api('/photos/api/admin/upload',{method:'POST',body:fd});P.push(r.photo);render();done++;
     }catch(e){if(e.message==='signed out')return;failed.push(f.name)}
   }
   if(failed.length)say(`${done} added. These couldn’t be read: ${failed.join(', ')}. If they are iPhone HEIC photos, upload them from your iPhone or from Safari, or save them as JPEG first.`,true);
@@ -130,7 +159,46 @@ const drop=$('#drop');
 drop.addEventListener('drop',e=>{e.preventDefault();upload(e.dataTransfer.files)});
 window.addEventListener('beforeunload',e=>{if(t&&saved.textContent==='Saving…'){e.preventDefault()}});
 
-api('/private/api/list').then(r=>{P=r.photos||[];render()}).catch(e=>say('Couldn’t load your photos: '+e.message,true));
+// ---- Viewer passwords ----
+const W=['maple','saddle','meadow','barn','pony','clover','willow','canter','bridle','aspen','pine','oats','paddock','fern','harbor','summit','river','cedar','lark','sunny'];
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const gen=()=>W[rnd(W.length)]+'-'+W[rnd(W.length)]+'-'+(10+rnd(90));
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const plus=n=>iso(new Date(Date.now()+n*864e5));
+const nice=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const live=d=>Date.parse(d+'T23:59:59-07:00')>Date.now();
+const pwst=$('#pwst'),pwlist=$('#pwlist');let PW=[];
+const pwsay=(t,err)=>{pwst.textContent=t;pwst.classList.toggle('err',!!err)};
+function resetForm(){$('#pwval').value=gen();$('#pwexp').value=plus(30);$('#pwlabel').value=''}
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500)}catch(e){prompt('Copy this:',t)}}
+function renderPw(){
+  pwlist.innerHTML='';
+  if(!PW.length){pwlist.innerHTML='<li style="display:block;color:var(--ink2)">No viewer passwords yet. Add one above.</li>';return}
+  [...PW].sort((a,b)=>a.exp<b.exp?1:-1).forEach(p=>{
+    const li=document.createElement('li');const on=live(p.exp);
+    li.innerHTML=`<div class="who"></div><div class="pw"><code></code></div>
+<div class="exp"><span class="tag${on?'':' off'}">${on?'Works until '+nice(p.exp):'Expired '+nice(p.exp)}</span><input type="date" aria-label="Change expiry date"></div>
+<div class="tools"><button type="button" class="sbtn cp">Copy Link &amp; Password</button><button type="button" class="sbtn del">Delete</button></div>`;
+    const w=li.querySelector('.who');w.textContent=p.label||'(no name)';const sm=document.createElement('small');sm.textContent='Added '+nice(iso(new Date(p.created)));w.append(sm);
+    li.querySelector('code').textContent=p.pw;
+    const d=li.querySelector('input[type=date]');d.value=p.exp;
+    d.addEventListener('change',async()=>{if(!d.value)return;try{const r=await api('/photos/api/admin/passwords/'+p.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({exp:d.value})});PW=r.passwords;renderPw();pwsay('Expiry date changed.')}catch(e){pwsay('Couldn’t change the date: '+e.message,true)}});
+    li.querySelector('.cp').onclick=e=>copy(`FortunaEquineDesign.com/photos\nPassword: ${p.pw}`,e.target);
+    const del=li.querySelector('.del');
+    del.onclick=async()=>{
+      if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Yes, delete';setTimeout(()=>{del.classList.remove('sure');del.textContent='Delete'},4000);return}
+      try{const r=await api('/photos/api/admin/passwords/'+p.id,{method:'DELETE'});PW=r.passwords;renderPw();pwsay('Password deleted. It stops working right away.')}catch(e){pwsay('Couldn’t delete: '+e.message,true)}};
+    pwlist.append(li)});
+}
+$('#pwnew').onclick=()=>{$('#pwval').value=gen()};
+$('#pwform').addEventListener('submit',async e=>{e.preventDefault();
+  try{const r=await api('/photos/api/admin/passwords',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label:$('#pwlabel').value,pw:$('#pwval').value,exp:$('#pwexp').value})});
+    PW=r.passwords;renderPw();pwsay('Password added. Use Copy Link & Password to send it.');resetForm()}
+  catch(e){pwsay(e.message,true)}});
+resetForm();
+api('/photos/api/admin/passwords').then(r=>{PW=r.passwords||[];renderPw()}).catch(e=>pwsay('Couldn’t load passwords: '+e.message,true));
+
+api('/photos/api/list').then(r=>{P=r.photos||[];render()}).catch(e=>say('Couldn’t load your photos: '+e.message,true));
 })();
 </script>
 </body>
